@@ -43,16 +43,17 @@ test('clear cancels a pending verdict and its completion cannot unlock a newer c
   }finally{h.dom.window.close();}
 });
 
-test('Escape pauses classification, removes the spinner, and drops late results',async()=>{
+for(const hover of [false,true])test(`Escape cancels classification and drops late results (hover=${hover})`,async()=>{
   const h=await harness();
   try{
-    h.button('#enable').click();h.button('.image-card').click();await tick();
+    if(hover)h.button('#enable').click();
+    h.button('.image-card').click();await tick();
     h.w.document.dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'Escape'}));
     assert.equal(h.button('#enable').getAttribute('aria-pressed'),'false');
     assert.equal(h.button('.image-card').hasAttribute('aria-busy'),false);
     h.calls[0].resolve({verdict:'HOTDOG',message:'late'});await tick();
     assert.equal(h.button('.image-card').dataset.verdict,undefined);
-    assert.equal(h.button('#status').textContent,'Hover paused.');
+    assert.equal(h.button('#status').textContent,hover?'Hover paused.':'Check canceled.');
   }finally{h.dom.window.close();}
 });
 

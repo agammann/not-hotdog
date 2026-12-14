@@ -15,7 +15,7 @@ export function setupHosted({prepareImage, stopDevice}) {
   }
   function clearResult() { result.hidden = true; result.replaceChildren(); }
   function captions() {
-    document.querySelectorAll('.image-card').forEach(card => { if (!card.dataset.verdict) card.querySelector('.verdict').textContent = active() ? 'SELECT IMAGE' : 'HOVER TO FIND OUT'; });
+    document.querySelectorAll('.image-card').forEach(card => { if (!card.dataset.verdict) card.querySelector('.verdict').textContent = active() ? 'SELECT IMAGE' : 'CLICK TO FIND OUT'; });
   }
   function clearSelection() {
     cancel(); selected?.removeAttribute('data-selected'); selected = null; clearResult();
@@ -30,7 +30,7 @@ export function setupHosted({prepareImage, stopDevice}) {
   }
   function changeMode() {
     forget(); stopDevice(); captions(); panel.hidden = !active(); key.disabled = !active(); document.querySelector('#enable').hidden = active();
-    document.querySelector('#status').textContent = active() ? 'Click an image to select it. A separate button sends one hosted request.' : 'Device mode. Enable hover to start; images stay on this device.';
+    document.querySelector('#status').textContent = active() ? 'Click an image to select it. A separate button sends one hosted request.' : 'Click an image or enable hover. Images stay on this device.';
   }
   mode.addEventListener('change', changeMode);
   key.addEventListener('input', () => { cancel('Key updated. Choose Send selected image when ready.'); clearResult(); });

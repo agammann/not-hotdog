@@ -14,8 +14,8 @@ These are three separate installs. For entertainment: no ingredient, allergy, nu
 
 ## Use the website
 
-1. Open the website and choose **Enable hover**.
-2. Hover over or click the hotdog sample: the tested example returns **HOTDOG**. The banana sample returns **NOT HOTDOG**.
+1. Click the banana sample for **NOT HOTDOG**. You can also focus it and press Enter.
+2. Click the hotdog sample for **HOTDOG**. Choose **Enable hover** to check images by pointing.
 3. Choose a PNG, JPEG or WebP smaller than 12 MB to try your own photo. Images must have at most 16 million pixels. Click or press Enter on its card to check it.
 4. Press Escape to pause. **Clear results & key** clears verdicts and the optional key.
 

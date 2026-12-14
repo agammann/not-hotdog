@@ -47,17 +47,18 @@ try {
   });
   await page.goto(origin);
   assert.equal(await page.locator("#check-mode").inputValue(), "device");
-  await page.locator('[data-sample="hotdog.jpg"]').click();
-  assert.match(await page.locator("#status").innerText(), /Enable hover first/);
-  assert.equal(posts, 0);
-  check("Opening and selection require activation; no hosted call");
-  await page.locator("#enable").click();
   for (const [name, expected] of [
-    ["hotdog.jpg", "HOTDOG"],
     ["banana.jpg", "NOT HOTDOG"],
+    ["hotdog.jpg", "HOTDOG"],
   ]) {
     const card = page.locator(`[data-sample="${name}"]`);
-    await card.click();
+    if (name === "banana.jpg") {
+      await card.click();
+      assert.equal(await page.locator("#enable").getAttribute("aria-pressed"), "false");
+    } else {
+      await page.locator("#enable").click();
+      await card.hover();
+    }
     await page.waitForFunction(
       ({ name }) =>
         !!document.querySelector(`[data-sample="${name}"]`).dataset.verdict,
