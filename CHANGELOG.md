@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Click an image or press Enter to check it without enabling hover. Escape cancels a pending device check and discards late results.
+
 ## 1.0.1
 
 - Deliver the current locked test tooling with an accurate Node 24.15.0 minimum within the supported 24.x line; pnpm remains pinned to 11.19.0.
