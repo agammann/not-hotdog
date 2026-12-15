@@ -25,6 +25,7 @@ function showProgress(label,{stage,percent}){
     status.textContent='Download complete. Preparing the local model…';
     return;
   }
+  if(progress.hidden)label.before(progress);
   progress.hidden=false;
   const measured=Number.isInteger(percent)&&percent>=0&&percent<=100;
   if(measured)progress.value=percent;
@@ -33,11 +34,17 @@ function showProgress(label,{stage,percent}){
   const message=stage==='starting'?'Starting the local model download…':'Downloading the local model (about 17 MB)…';
   if(status.textContent!==message)status.textContent=message;
 }
+function clearRetry(card){
+  if(!card.dataset.retry)return;
+  card.setAttribute('aria-label',card.dataset.retry);
+  delete card.dataset.retry;
+}
 async function run(card){
   if(hosted.active()){hosted.select(card);return;}
   const img=card.querySelector('img'),label=card.querySelector('.verdict'), key=img.src, current=generation;
   if(cache.has(key)){const r=cache.get(key);label.textContent=r.verdict;card.dataset.verdict=r.verdict;status.textContent=r.message;return;}
   if(busy){status.textContent='One image at a time. Try this one when the current verdict is ready.';return;}
+  clearRetry(card);
   busy=true;card.setAttribute('aria-busy','true');label.textContent='A MOMENT OF FRANKNESS…';status.textContent='Checking on this device…';
   try{
     const image=await imageData(img);
@@ -46,12 +53,18 @@ async function run(card){
       if(current===generation)showProgress(label,update);
     });
     if(current!==generation)return;cache.set(key,result);label.textContent=result.verdict;card.dataset.verdict=result.verdict;status.textContent=result.message;
-  }catch(e){if(current===generation){label.textContent='TRY AGAIN';status.textContent=e.message||'This image could not be read.';}}
+  }catch(e){
+    if(current!==generation)return;
+    card.dataset.retry=card.getAttribute('aria-label');
+    card.setAttribute('aria-label','Try again. '+card.dataset.retry);
+    label.textContent='TRY AGAIN';
+    status.textContent=e.message||'This image could not be read.';
+  }
   finally{if(current===generation){busy=false;hideProgress();card.removeAttribute('aria-busy');}}
 }
 function bind(card){card.addEventListener('mouseenter',()=>{if(enabled)timer=setTimeout(()=>run(card),650);});card.addEventListener('mouseleave',()=>clearTimeout(timer));card.addEventListener('click',()=>{clearTimeout(timer);run(card);});}
 document.querySelectorAll('.image-card').forEach(bind);
-function cancel(){clearTimeout(timer);generation++;busy=false;hideProgress();resetEngine();document.querySelectorAll('.image-card').forEach(c=>{c.removeAttribute('aria-busy');if(!c.dataset.verdict)c.querySelector('.verdict').textContent='CLICK TO FIND OUT';});}
+function cancel(){clearTimeout(timer);generation++;busy=false;hideProgress();resetEngine();document.querySelectorAll('.image-card').forEach(c=>{clearRetry(c);c.removeAttribute('aria-busy');if(!c.dataset.verdict)c.querySelector('.verdict').textContent='CLICK TO FIND OUT';});}
 enable.addEventListener('click',()=>{enabled=!enabled;enable.setAttribute('aria-pressed',String(enabled));enable.textContent=enabled?'Pause hover':'Enable hover';status.textContent=enabled?'Hover over an image, or click it.':'Hover paused.';if(!enabled)cancel();});
 document.querySelector('#clear').addEventListener('click',()=>{cancel();cache.clear();document.querySelectorAll('.image-card').forEach(c=>{delete c.dataset.verdict;c.querySelector('.verdict').textContent='CLICK TO FIND OUT';});hosted.clearSelection();status.textContent='A clean slate.';});
 document.querySelector('#upload').addEventListener('change',async e=>{

@@ -60,12 +60,15 @@ test('sample comes first and download progress ends on failure, cancel or succes
     assert.equal(bar.hasAttribute('value'),false);
     h.calls[0].progress({stage:'downloading',percent:37});
     assert.equal(bar.value,37);
+    assert.equal(bar.parentElement,card);
     assert.match(card.textContent,/37%/);
     assert.equal(card.dataset.verdict,undefined);
     h.calls[0].reject(Error('Model unavailable'));await tick();
     assert.equal(bar.hidden,true);
     assert.match(card.textContent,/TRY AGAIN/);
+    assert.match(card.getAttribute('aria-label'),/^Try again/);
     card.click();await tick();
+    assert.equal(card.hasAttribute('data-retry'),false);
     h.calls[1].progress({stage:'starting'});
     assert.equal(bar.hasAttribute('value'),false);
     h.w.document.dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'Escape'}));
