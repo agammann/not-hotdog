@@ -11,23 +11,47 @@ async function imageData(image){
   canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/jpeg',.85);
 }
+const progress=document.querySelector('#model-progress');
+function hideProgress(){
+  if(!progress)return;
+  progress.hidden=true;
+  progress.removeAttribute('value');
+}
+function showProgress(label,{stage,percent}){
+  if(!progress)return;
+  if(stage==='preparing'){
+    hideProgress();
+    label.textContent='CHECKING IMAGE…';
+    status.textContent='Download complete. Preparing the local model…';
+    return;
+  }
+  progress.hidden=false;
+  const measured=Number.isInteger(percent)&&percent>=0&&percent<=100;
+  if(measured)progress.value=percent;
+  else progress.removeAttribute('value');
+  label.textContent=measured?'DOWNLOADING '+percent+'%':'LOADING MODEL…';
+  const message=stage==='starting'?'Starting the local model download…':'Downloading the local model (about 17 MB)…';
+  if(status.textContent!==message)status.textContent=message;
+}
 async function run(card){
   if(hosted.active()){hosted.select(card);return;}
   const img=card.querySelector('img'),label=card.querySelector('.verdict'), key=img.src, current=generation;
   if(cache.has(key)){const r=cache.get(key);label.textContent=r.verdict;card.dataset.verdict=r.verdict;status.textContent=r.message;return;}
   if(busy){status.textContent='One image at a time. Try this one when the current verdict is ready.';return;}
-  busy=true;card.setAttribute('aria-busy','true');label.textContent='A MOMENT OF FRANKNESS…';status.textContent='Checking on this device. First use loads the local model…';
+  busy=true;card.setAttribute('aria-busy','true');label.textContent='A MOMENT OF FRANKNESS…';status.textContent='Checking on this device…';
   try{
     const image=await imageData(img);
     if(current!==generation)return;
-    const result=await classifyImage(image);
+    const result=await classifyImage(image,update=>{
+      if(current===generation)showProgress(label,update);
+    });
     if(current!==generation)return;cache.set(key,result);label.textContent=result.verdict;card.dataset.verdict=result.verdict;status.textContent=result.message;
   }catch(e){if(current===generation){label.textContent='TRY AGAIN';status.textContent=e.message||'This image could not be read.';}}
-  finally{if(current===generation){busy=false;card.removeAttribute('aria-busy');}}
+  finally{if(current===generation){busy=false;hideProgress();card.removeAttribute('aria-busy');}}
 }
 function bind(card){card.addEventListener('mouseenter',()=>{if(enabled)timer=setTimeout(()=>run(card),650);});card.addEventListener('mouseleave',()=>clearTimeout(timer));card.addEventListener('click',()=>{clearTimeout(timer);run(card);});}
 document.querySelectorAll('.image-card').forEach(bind);
-function cancel(){clearTimeout(timer);generation++;busy=false;resetEngine();document.querySelectorAll('.image-card').forEach(c=>{c.removeAttribute('aria-busy');if(!c.dataset.verdict)c.querySelector('.verdict').textContent='CLICK TO FIND OUT';});}
+function cancel(){clearTimeout(timer);generation++;busy=false;hideProgress();resetEngine();document.querySelectorAll('.image-card').forEach(c=>{c.removeAttribute('aria-busy');if(!c.dataset.verdict)c.querySelector('.verdict').textContent='CLICK TO FIND OUT';});}
 enable.addEventListener('click',()=>{enabled=!enabled;enable.setAttribute('aria-pressed',String(enabled));enable.textContent=enabled?'Pause hover':'Enable hover';status.textContent=enabled?'Hover over an image, or click it.':'Hover paused.';if(!enabled)cancel();});
 document.querySelector('#clear').addEventListener('click',()=>{cancel();cache.clear();document.querySelectorAll('.image-card').forEach(c=>{delete c.dataset.verdict;c.querySelector('.verdict').textContent='CLICK TO FIND OUT';});hosted.clearSelection();status.textContent='A clean slate.';});
 document.querySelector('#upload').addEventListener('change',async e=>{

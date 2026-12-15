@@ -19,7 +19,7 @@ export function setupHosted({prepareImage, stopDevice}) {
   }
   function clearSelection() {
     cancel(); selected?.removeAttribute('data-selected'); selected = null; clearResult();
-    selectedLabel.textContent = 'Select an image below. Selecting or hovering sends nothing.'; captions(); sync();
+    selectedLabel.textContent = 'Select an image above. Selecting or hovering sends nothing.'; captions(); sync();
   }
   function forget() { key.value = ''; clearSelection(); status.textContent = 'Key cleared. No hosted check is running.'; }
   function select(card) {

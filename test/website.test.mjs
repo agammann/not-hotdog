@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
+import {loadDeviceModel} from '../src/device-engine.mjs';
 import {hostedMessages} from '../src/hosted-contract.mjs';
 
 async function harness(){
@@ -13,7 +14,7 @@ async function harness(){
   w.HTMLImageElement.prototype.decode=async()=>{};
   Object.defineProperty(w.HTMLImageElement.prototype,'naturalWidth',{get:()=>600});
   Object.defineProperty(w.HTMLImageElement.prototype,'naturalHeight',{get:()=>400});
-  w.classifyImage=()=>new Promise((resolve,reject)=>calls.push({resolve,reject}));
+  w.classifyImage=(image,progress)=>new Promise((resolve,reject)=>calls.push({resolve,reject,progress}));
   w.resetEngine=()=>{};
   w.classifyHosted=(image,options)=>new Promise((resolve,reject)=>hostedCalls.push({image,options,resolve,reject}));
   w.hostedMessages=hostedMessages;
@@ -22,6 +23,64 @@ async function harness(){
   return {w,calls,hostedCalls,dom,button:s=>w.document.querySelector(s)};
 }
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+
+test('TensorFlow download callbacks distinguish bytes from loader stages',async t=>{
+  let headers;
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(url.endsWith('/model.json'))return Response.json({
+      // Reject after the download, before constructing or running a model.
+      modelTopology:{class_name:'Invalid'},
+      weightsManifest:[{paths:['weights.bin'],weights:[]}]
+    });
+    assert(url.endsWith('/weights.bin'));
+    return new Response(new ReadableStream({start(controller){
+      controller.enqueue(new Uint8Array(1));
+      controller.enqueue(new Uint8Array(3));
+      controller.close();
+    }}),{headers});
+  });
+  for(headers of [{},{'content-length':'4'},{'content-length':'4','content-encoding':'gzip'}]){
+    const events=[];
+    await assert.rejects(loadDeviceModel(event=>events.push(event)),/Improper config/);
+    assert.deepEqual(events.filter(event=>event.percent==null).map(event=>event.stage),['starting','downloading','preparing']);
+    const measured=events.filter(event=>event.percent!=null).map(event=>event.percent);
+    assert.deepEqual(measured,headers['content-length']&&!headers['content-encoding']?[25,100]:[]);
+  }
+});
+
+test('sample comes first and download progress ends on failure, cancel or success',async()=>{
+  const h=await harness();
+  try{
+    const card=h.button('.image-card'), bar=h.button('#model-progress');
+    assert(h.button('.gallery').compareDocumentPosition(h.button('#check-mode')) & h.w.Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.equal(bar.hidden,true);
+    card.click();await tick();
+    h.calls[0].progress({stage:'downloading'});
+    assert.equal(bar.hidden,false);
+    assert.equal(bar.hasAttribute('value'),false);
+    h.calls[0].progress({stage:'downloading',percent:37});
+    assert.equal(bar.value,37);
+    assert.match(card.textContent,/37%/);
+    assert.equal(card.dataset.verdict,undefined);
+    h.calls[0].reject(Error('Model unavailable'));await tick();
+    assert.equal(bar.hidden,true);
+    assert.match(card.textContent,/TRY AGAIN/);
+    card.click();await tick();
+    h.calls[1].progress({stage:'starting'});
+    assert.equal(bar.hasAttribute('value'),false);
+    h.w.document.dispatchEvent(new h.w.KeyboardEvent('keydown',{key:'Escape'}));
+    h.calls[1].progress({stage:'downloading',percent:83});
+    assert.equal(bar.hidden,true);
+    card.click();await tick();
+    h.calls[2].progress({stage:'downloading',percent:20});
+    h.calls[2].progress({stage:'preparing'});
+    assert.equal(bar.hidden,true);
+    assert.equal(card.getAttribute('aria-busy'),'true');
+    h.calls[2].resolve({verdict:'HOTDOG',message:'Local result'});await tick();
+    assert.equal(card.dataset.verdict,'HOTDOG');
+    assert.equal(h.hostedCalls.length,0);
+  }finally{h.dom.window.close();}
+});
 
 test('clear cancels a pending verdict and its completion cannot unlock a newer check',async()=>{
   const h=await harness();
