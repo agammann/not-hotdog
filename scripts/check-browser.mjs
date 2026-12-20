@@ -66,6 +66,8 @@ try {
       { timeout: 90000 },
     );
     assert.equal(await card.getAttribute("data-verdict"), expected);
+    const status = page.locator('#status[role="status"]');
+    assert.equal(await status.innerText(), `${expected}. Checked on this device.`);
   }
   assert.equal(posts, 0);
   check(
