@@ -19,7 +19,7 @@ These are three separate installs. For entertainment: no ingredient, allergy, nu
 1. Click either sample or focus it and press Enter.
 2. Choose **Enable hover** to check images by pointing.
 3. Choose a PNG, JPEG or WebP smaller than 12 MB to try your own photo. Images must have at most 16 million pixels. Click or press Enter on its card to check it.
-4. Press Escape to pause. **Clear results & key** clears verdicts and the optional key.
+4. Press Escape to pause hover and cancel a pending device check. **Clear results & key** clears verdicts and the optional key.
 
 First device use loads about 17 MB of model weights. The check shows download progress and a percentage when the response provides a usable byte count. No account or API key is needed. Images and local verdicts remain in the current page; the application does not save history or provide export. Save your own verdict before leaving if you need it. Image or model-load failures show an error, never a negative verdict.
 
@@ -90,4 +90,4 @@ For the companion, replace its extracted folder with the new release and click *
 
 Support: [GitHub Issues](https://github.com/agammann/not-hotdog/issues). Include the version/browser and reproduction steps; do not post private images or keys. Original source is [MIT licensed](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) retain photograph, font, TensorFlow and bundled dependency terms.
 
-[November 17 source/device verification](VERIFICATION-2026-11-17.md) records the current local checks and their boundaries; earlier paid and installed-host evidence remains separately dated.
+[November 17 source/device verification](VERIFICATION-2026-11-17.md) records the local checks for version 1.0.1 and their boundaries; earlier paid and installed-host evidence remains separately dated.
