@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+- Show progress during the first local model download, including a percentage when the byte count is known.
+- Announce HOTDOG or NOT HOTDOG in the website’s live status and make failed checks easier to retry. Clarify that Escape pauses hover and cancels a pending device check.
+- Validate scores in one pass and combine model weights once per build. The model and verdict threshold are unchanged.
+
 ## 1.0.2
 
 - Click an image or press Enter to check it without enabling hover. Escape cancels a pending device check and discards late results.
