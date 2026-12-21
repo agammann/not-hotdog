@@ -69,7 +69,7 @@ enable.addEventListener('click',()=>{enabled=!enabled;enable.setAttribute('aria-
 document.querySelector('#clear').addEventListener('click',()=>{cancel();cache.clear();document.querySelectorAll('.image-card').forEach(c=>{delete c.dataset.verdict;c.querySelector('.verdict').textContent='CLICK TO FIND OUT';});hosted.clearSelection();status.textContent='A clean slate.';});
 document.querySelector('#upload').addEventListener('change',async e=>{
   const file=e.target.files[0];if(!file)return;
-  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12_000_000){status.textContent='Choose a PNG, JPEG, or WebP image smaller than 12 MB.';e.target.value='';return;}
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>=12_000_000){status.textContent='Choose a PNG, JPEG, or WebP image smaller than 12 MB.';e.target.value='';return;}
   cancel();hosted.clearSelection();
   const old=document.querySelector('[data-upload]');if(old){cache.delete(old.querySelector('img').src);URL.revokeObjectURL(old.querySelector('img').src);old.remove();}
   const card=document.createElement('button');card.className='image-card';card.dataset.upload='true';card.setAttribute('aria-label','Classify your selected image');

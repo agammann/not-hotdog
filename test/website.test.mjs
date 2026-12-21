@@ -128,6 +128,7 @@ test('invalid uploads are rejected and replacing an image revokes its local URL'
     function upload(type,size){Object.defineProperty(input,'files',{configurable:true,value:[{type,size}]});input.dispatchEvent(new h.w.Event('change'));}
     upload('text/html',100);assert.equal(h.button('[data-upload]'),null);
     upload('image/png',12000001);assert.equal(h.button('[data-upload]'),null);
+    upload('image/png',12000000);assert.equal(h.button('[data-upload]'),null);
     upload('image/png',100);assert.equal(h.button('[data-upload] .card-title').textContent,'03 / YOUR WILD CARD');
     upload('image/jpeg',100);assert.equal(h.w.document.querySelectorAll('[data-upload]').length,1);
     assert.deepEqual(revoked,['blob:local-1']);
