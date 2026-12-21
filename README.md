@@ -4,6 +4,8 @@ Big question. Small bun. A playful image classifier for photos you choose and im
 
 [Try the website](https://not-hotdog.alx21.chatgpt.site) · [Install the chat plugin](https://chatgpt.com/plugins/plugins_6aa62d11f8308191af4d7ab1aba34ec3) · [Release downloads](https://github.com/agammann/not-hotdog/releases/latest)
 
+Try the two sample photos on the website. The [banana](public/samples/banana.jpg) gets **NOT HOTDOG** and the [mustard-topped hotdog](public/samples/hotdog.jpg) gets **HOTDOG**. Both run on your device without an API key.
+
 | Delivery | How it checks | What you need |
 | --- | --- | --- |
 | Website | MobileNet on your device; optional GPT-5.4 second opinion | A modern browser; your own OpenAI API key only for hosted mode |
@@ -14,8 +16,8 @@ These are three separate installs. For entertainment: no ingredient, allergy, nu
 
 ## Use the website
 
-1. Click the banana sample for **NOT HOTDOG**. You can also focus it and press Enter.
-2. Click the hotdog sample for **HOTDOG**. Choose **Enable hover** to check images by pointing.
+1. Click either sample or focus it and press Enter.
+2. Choose **Enable hover** to check images by pointing.
 3. Choose a PNG, JPEG or WebP smaller than 12 MB to try your own photo. Images must have at most 16 million pixels. Click or press Enter on its card to check it.
 4. Press Escape to pause. **Clear results & key** clears verdicts and the optional key.
 
