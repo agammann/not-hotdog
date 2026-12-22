@@ -1,7 +1,7 @@
 let worker,serial=0;const pending=new Map();
 export function classifyImage(image,onProgress){
   if(!worker){
-    worker=new Worker('/device-worker.js?v=1.0.3',{type:'module'});
+    worker=new Worker('/device-worker.js?v=1.0.4',{type:'module'});
     worker.onmessage=({data})=>{
       const task=pending.get(data.id);
       if(!task)return;

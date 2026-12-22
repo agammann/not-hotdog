@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4
+
+- Reject website uploads of exactly 12,000,000 bytes to match the documented limit of less than 12 MB.
+
 ## 1.0.3
 
 - Show progress during the first local model download, including a percentage when the byte count is known.

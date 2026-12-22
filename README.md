@@ -29,7 +29,7 @@ Hosted mode resizes the selected image to at most 768 pixels per side and re-enc
 
 ## Install the companion
 
-Download `not-hotdog_1.0.3_extension.zip` from the release, or use the [website companion download](https://not-hotdog.alx21.chatgpt.site/extension). Extract it into a permanent folder.
+Download `not-hotdog_1.0.4_extension.zip` from the release, or use the [website companion download](https://not-hotdog.alx21.chatgpt.site/extension). Extract it into a permanent folder.
 
 1. Open `chrome://extensions` or `edge://extensions` and enable Developer mode.
 2. Choose **Load unpacked** and select the extracted folder containing `manifest.json`.
@@ -50,7 +50,7 @@ Installing this plugin does not install the browser companion or enable hover. I
 
 ## Run from source
 
-Install Node.js **24.15.0 or later in the 24.x line** and **pnpm 11.19.0**. If pnpm is absent, run `npm install --global pnpm@11.19.0`. Download and extract `not-hotdog_1.0.3_source.zip`, open a terminal in its `not-hotdog-1.0.3` folder, then run:
+Install Node.js **24.15.0 or later in the 24.x line** and **pnpm 11.19.0**. If pnpm is absent, run `npm install --global pnpm@11.19.0`. Download and extract `not-hotdog_1.0.4_source.zip`, open a terminal in its `not-hotdog-1.0.4` folder, then run:
 
 ```sh
 pnpm install --frozen-lockfile
