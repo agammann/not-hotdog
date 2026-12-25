@@ -69,6 +69,18 @@ try {
     const status = page.locator('#status[role="status"]');
     assert.equal(await status.innerText(), `${expected}. Checked on this device.`);
   }
+  // Challenge drawings intentionally probe model limitations: assert a real
+  // local verdict, not a particular result or calibrated probability.
+  await page.keyboard.press("Escape");
+  for (const name of ["topped-drawing.jpg", "corn-dog-drawing.jpg"]) {
+    const card = page.locator(`[data-sample="${name}"]`);
+    await card.click();
+    await page.waitForFunction(name => !!document.querySelector(`[data-sample="${name}"]`).dataset.verdict, name, { timeout: 90000 });
+    const verdict = await card.getAttribute("data-verdict");
+    assert(["HOTDOG", "NOT HOTDOG"].includes(verdict));
+    assert.equal(await page.locator('#status[role="status"]').innerText(), `${verdict}. Checked on this device.`);
+    check(`${name}: actual local verdict ${verdict}; not an accuracy benchmark`);
+  }
   assert.equal(posts, 0);
   check(
     "Actual bundled worker/model classify both published samples without uploads",
