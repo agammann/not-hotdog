@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Try new challenge drawings with local classification checks.
+
 ## 1.0.4
 
 - Reject website uploads of exactly 12,000,000 bytes to match the documented limit of less than 12 MB.
